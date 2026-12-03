@@ -14,7 +14,7 @@ O projeto busca reduzir o trabalho manual de documentação e melhorar a rastrea
 
 ## Origem e evolução do projeto
 
-O QA Flow nasceu como projeto final do programa **Ser+ Tech**, realizado pela **Núclea em parceria com a Ada**, com foco em Inteligência Artificial, Python e Engenharia de Prompt.
+O QA Flow nasceu como projeto final do programa **Ser+ Tech**, realizado pela **Núclea em parceria com a Ada**, com foco em Claude, Python e Engenharia de Prompt.
 
 A proposta inicial surgiu da oportunidade de aplicar os conhecimentos adquiridos durante o programa à rotina de Quality Assurance (QA), utilizando inteligência artificial para apoiar o planejamento, a documentação e a análise de testes de software.
 
