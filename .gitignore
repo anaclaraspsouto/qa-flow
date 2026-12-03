@@ -1,0 +1,38 @@
+# Ambientes virtuais Python
+.venv/
+.venv_validacao/
+venv/
+
+# Arquivos temporarios do Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Relatorios e evidencias de uso privado
+relatorios_testes/
+prints_playwright/
+.playwright-mcp/
+dados_privados/
+respostas_claude/
+
+# Configuracoes confidenciais
+.env
+.env.*
+!.env.example
+claude_desktop_config.json
+
+# Arquivos temporarios e backups
+*.log
+*.tmp
+*.bak
+*.zip
+
+# Arquivos gerados pelo sistema operacional
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Configuracoes de editores de codigo
+.vscode/
+.idea/
