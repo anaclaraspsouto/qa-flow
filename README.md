@@ -12,6 +12,8 @@ O **QA Flow** é um servidor local baseado no Model Context Protocol (MCP), dese
 
 O projeto busca reduzir o trabalho manual de documentação e melhorar a rastreabilidade das execuções, mantendo os registros de teste no computador do usuário. O QA Flow não substitui a avaliação de um profissional de qualidade: ele oferece ferramentas para apoiar esse trabalho.
 
+**[🌐 Acessar apresentação interativa do QA Flow](https://anaclaraspsouto.github.io/qa-flow/)**
+
 ## Origem e evolução do projeto
 
 O QA Flow nasceu como projeto final do programa **Ser+ Tech**, realizado pela **Núclea em parceria com a Ada**, com foco em Claude, Python e Engenharia de Prompt.
