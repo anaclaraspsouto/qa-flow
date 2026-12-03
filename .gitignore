@@ -21,6 +21,9 @@ respostas_claude/
 .env.*
 !.env.example
 claude_desktop_config.json
+claude_desktop_config_referencia.json
+playwright-config.json
+playwright-config-*.json
 
 # Arquivos temporarios e backups
 *.log

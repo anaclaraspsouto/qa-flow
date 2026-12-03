@@ -139,7 +139,25 @@ mkdir prints_playwright
 
 Se a pasta já existir, não é necessário recriá-la. Ela será utilizada pelo Playwright para gerar capturas e outros arquivos auxiliares, como logs e snapshots da página.
 
-### 5. Configurar o Claude Desktop
+### 5. Criar a configuração do Playwright MCP
+
+Na pasta do projeto, crie `playwright-config.json` (por exemplo, com `notepad playwright-config.json` no CMD) com o conteúdo abaixo:
+
+```json
+{
+  "filePaths": "absolute",
+  "browser": {
+    "launchOptions": { "headless": true },
+    "contextOptions": {
+      "viewport": { "width": 1920, "height": 1080 }
+    }
+  }
+}
+```
+
+Esse arquivo local define navegador sem janela visível, viewport inicial fixo e caminhos absolutos nos retornos das ferramentas. Headless continua consumindo recursos do computador. Valide o JSON com `.venv\Scripts\python.exe -m json.tool playwright-config.json`.
+
+### 6. Configurar o Claude Desktop
 
 Feche o Claude Desktop completamente. Pressione `Windows + R`, digite `%APPDATA%\Claude` e pressione Enter. Abra o arquivo `claude_desktop_config.json` em um editor de texto (crie-o, caso não exista).
 
@@ -160,6 +178,8 @@ Adicione a configuração abaixo. Se já houver outros conectores ou preferênci
       "args": [
         "-y",
         "@playwright/mcp@latest",
+        "--config",
+        "C:\\qa-flow\\playwright-config.json",
         "--output-dir",
         "C:\\qa-flow\\prints_playwright"
       ]
@@ -170,7 +190,16 @@ Adicione a configuração abaixo. Se já houver outros conectores ou preferênci
 
 Salve o arquivo e reabra o Claude Desktop. Verifique se os conectores `qa-flow` e `playwright` estão disponíveis. O QA Flow deve expor cinco ferramentas.
 
-> A opção `@latest` permite que o npm obtenha versões mais recentes do Playwright MCP. A compatibilidade pode mudar com atualizações; em ambientes que exigem reprodução exata, registre e fixe uma versão previamente validada.
+> A opção `@latest` permite que o npm obtenha versões mais recentes do Playwright MCP. A versão exata do pacote npm não foi confirmada na validação E01 e a fixação foi adiada. A compatibilidade pode mudar com atualizações; teste novamente antes de adotar uma versão diferente. A biblioteca Playwright do Python não identifica a versão do servidor MCP npm.
+
+### Capturas, resolução e diagnóstico
+
+- O padrão recomendado é PNG do viewport, escala CSS, com nome automático. Faça rolagem quando necessário para capturar elementos relevantes e confira o carregamento antes de gerar evidências. Use full page apenas quando pertinente; recursos sob demanda podem não aparecer na captura completa.
+- É possível solicitar outras dimensões durante a sessão (`browser_resize`), como 1366 × 768, 768 × 1024 ou 390 × 844. Isso testa dimensões do layout, não emulação móvel completa. Restaure 1920 × 1080 ao terminar quando necessário.
+- O navegador visível é opcional para investigação manual. Com o Claude fechado, faça backup da configuração e altere `headless` para `false`; para solicitar maximização, use `args: ["--start-maximized"]` em `launchOptions` e `viewport: null` em `contextOptions`. Reabra o Claude. Para retornar ao padrão, restaure o JSON anterior com o Claude fechado. O modo visível maximizado foi validado antes da E01, não revalidado com a nova configuração.
+- Não alterne automaticamente para modo visível diante de erros. Se um impedimento impossibilitar concluir o teste, registre BLOQUEADO com os dados disponíveis quando o QA Flow estiver acessível; falha funcional comprovada é REPROVADO e resultado inconclusivo é EM_ANALISE.
+
+Essas orientações de utilização não são todas impostas pelo conector ou pelo código Python. A IA ainda coordena as ações; revise os resultados.
 
 ## Demonstração de utilização
 
@@ -192,10 +221,10 @@ Senha: secret_sauce
 
 1. Mapeie os elementos da tela e salve o planejamento BDD em Gherkin.
 2. Execute o login e verifique a URL /inventory.html e o título Products.
-3. Capture a tela com browser_take_screenshot, sem informar filename.
-4. Identifique o caminho absoluto real da captura na pasta configurada.
+3. Registre evidências do viewport antes, durante e após o teste, com nomes automáticos.
+4. Utilize diretamente os caminhos absolutos retornados pelo Playwright, sem reconstruí-los.
 5. Registre o resultado observado com registrar_relatorio_teste,
-   incluindo a captura e o status correspondente ao comportamento real.
+   incluindo as capturas disponíveis e o status correspondente ao comportamento real.
 6. Localize o relatório e consulte a auditoria da evidência.
 7. Apresente as métricas do sistema SauceDemo.
 
@@ -203,7 +232,7 @@ Não invente passos, resultados ou caminhos. Caso não seja possível
 concluir o teste, informe o impedimento e utilize o status adequado.
 ```
 
-Quando o cenário for bem-sucedido, o fluxo deve gerar um planejamento BDD, um relatório de execução e uma cópia da captura na pasta do cenário. A aprovação deve refletir o comportamento observado, não apenas a expectativa do prompt.
+Quando o cenário for bem-sucedido, o fluxo deve gerar um planejamento BDD, um relatório de execução e cópias das capturas na pasta do cenário. A aprovação deve refletir o comportamento observado, não apenas a expectativa do prompt.
 
 ### Exemplo 2 — Consultar o histórico
 
@@ -227,6 +256,7 @@ qa-flow/
 ├── requirements.txt
 ├── servidor.py
 ├── testes_unitarios.py
+├── playwright-config.json        # Local: configuração do navegador
 ├── .venv/                        # Local: ambiente Python
 ├── prints_playwright/            # Local: capturas e arquivos auxiliares
 └── relatorios_testes/            # Local: dados de utilização
@@ -262,6 +292,10 @@ OK
 A duração da execução pode variar. Os testes utilizam arquivos temporários e simulam o SDK MCP; não iniciam o Claude nem o navegador.
 
 ### Validação integrada
+
+Na evolução E01, o fluxo de login no SauceDemo foi repetido em modo headless, com viewport padrão de 1920 × 1080, caminhos absolutos e três evidências copiadas conforme registros e anexos revisados. Os critérios de URL e conteúdo foram atendidos, sem avisos de cópia no relatório. Um erro de console anterior ao login foi registrado sem investigação da causa. A suíte de 22 testes permaneceu aprovada conforme confirmação no Windows e execução isolada em Linux. A captura de página completa apresentou imagens não carregadas; as capturas do viewport com rolagem funcionaram. A fixação da versão do Playwright MCP permanece pendente.
+
+A tabela abaixo preserva os resultados da validação inicial da versão 1.0.0.
 
 | Cenário validado em Windows | Resultado observado |
 | --- | --- |
